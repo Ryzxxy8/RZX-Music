@@ -4,13 +4,15 @@ publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.6.1
   http: ^1.2.2
+  youtube_player_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:
