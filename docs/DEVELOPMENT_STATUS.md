@@ -1,9 +1,9 @@
 # RZX Music — Development Status
 
-**Status date:** 2026-12-01  
+**Status date:** 2026-12-02  
 **Default branch:** `main`  
-**Current work branch:** `feature/youtube-search`  
-**Current milestone:** YouTube Search foundation
+**Current work branch:** `feature/connect-cloudflare-search-api` (based on `feature/youtube-search`)  
+**Current milestone:** Flutter client connected to deployed YouTube Search API
 
 ## Implemented on main
 
@@ -29,12 +29,12 @@
 
 ## Current feature branch scope
 
-`feature/youtube-search` is created from `main` for the YouTube Search implementation. Work must remain on this branch until reviewed. Do not commit feature work directly to `main`, and do not merge or open a pull request until the user approves after review.
+`feature/youtube-search` contains the search UI, result model, HTTP repository, Cloudflare Worker source, and related tests. `feature/connect-cloudflare-search-api` is based on that branch and configures the Flutter repository to use `https://rzx-music.paingkyawthu512.workers.dev` by default. A test verifies the default API origin, path, and query parameter. Keep this work on the feature branch until CI and review are complete. Do not merge to `main` without user approval.
 
 ## Validation
 
-The GitHub Actions workflow has succeeded on the merged CI change. This confirms the workflow ran its configured dependency, analysis, and widget-test steps for that commit. It does not confirm iOS/Android device builds or a release.
+The deployed Cloudflare Worker returned 10 YouTube search results for `Imagine Dragons` in a user-provided live test response. This verifies the backend search endpoint. The new Flutter client default-URL change is awaiting GitHub Actions validation. CI success will confirm dependency installation, static analysis, and tests, but not iOS/Android device builds or a release.
 
 ## Important security boundary
 
-The Flutter client must not contain a YouTube Data API key. Search requests should go to a controlled backend endpoint that holds the key server-side. Until that backend is configured and tested, the client search integration is not a fully operational live YouTube search.
+The Flutter client contains only the public Cloudflare Worker URL; the YouTube Data API key remains server-side as a Cloudflare secret. Search requests use `/api/youtube/search?query=...`. The backend was verified with a live response. Do not put API keys in Flutter code, Git history, or app build arguments.
