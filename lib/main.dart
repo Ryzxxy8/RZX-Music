@@ -135,7 +135,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         const Text(
-          'YOUR MUSIC,\\nYOUR WORLD.',
+          'YOUR MUSIC,\nYOUR WORLD.',
           style: TextStyle(
             fontSize: 31,
             height: 1.12,
@@ -358,7 +358,7 @@ class _FeatureCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Discover something\\nnew today.',
+            'Discover something\nnew today.',
             style: TextStyle(
               color: Colors.white,
               fontSize: 22,
