@@ -1,0 +1,52 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode / Swift
+.build/
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+.swiftpm/
+.swiftlint.yml.cache
+
+# iOS signing and local configuration
+*.mobileprovision
+*.p12
+*.cer
+Secrets.xcconfig
+Local.xcconfig
+.env
+.env.*
+!.env.example
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+captures/
+
+# Java / Kotlin
+*.class
+
+# Node / JavaScript tooling (if used for shared tooling)
+node_modules/
+.npm/
+dist/
+coverage/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Editors
+.vscode/
+*.swp
+*.swo
