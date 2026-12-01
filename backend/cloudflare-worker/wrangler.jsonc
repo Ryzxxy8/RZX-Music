@@ -17,6 +17,18 @@
       }
     }
   ],
+  "previews": {
+    "ratelimits": [
+      {
+        "name": "RATE_LIMITER",
+        "namespace_id": "1002",
+        "simple": {
+          "limit": 30,
+          "period": 60
+        }
+      }
+    ]
+  },
   "secrets": {
     "required": ["YOUTUBE_API_KEY"]
   }
