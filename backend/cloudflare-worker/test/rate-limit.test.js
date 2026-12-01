@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../src/index.js";
+import worker from "../src/worker.js";
 
 const makeRequest = (url, headers = {}) =>
   new Request(url, { headers: { "CF-Connecting-IP": "203.0.113.10", ...headers } });
