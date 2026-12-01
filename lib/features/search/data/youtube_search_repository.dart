@@ -19,7 +19,10 @@ class YouTubeSearchRepository {
     String? baseUrl,
   })  : _client = client ?? http.Client(),
         _baseUrl = baseUrl ??
-            const String.fromEnvironment('RZX_API_BASE_URL');
+            const String.fromEnvironment(
+              'RZX_API_BASE_URL',
+              defaultValue: 'https://rzx-music.paingkyawthu512.workers.dev',
+            );
 
   final http.Client _client;
   final String _baseUrl;
