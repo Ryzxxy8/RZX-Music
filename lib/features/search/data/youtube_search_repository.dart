@@ -40,11 +40,13 @@ class YouTubeSearchRepository {
 
     final baseUri = Uri.tryParse(_baseUrl);
     if (baseUri == null ||
-        !baseUri.hasScheme ||
-        (baseUri.scheme != 'https' && baseUri.scheme != 'http') ||
-        baseUri.host.isEmpty) {
+        baseUri.scheme != 'https' ||
+        baseUri.host.isEmpty ||
+        baseUri.userInfo.isNotEmpty ||
+        baseUri.hasQuery ||
+        baseUri.hasFragment) {
       throw const YouTubeSearchException(
-        'Search server configuration is invalid.',
+        'Search server configuration is invalid. HTTPS is required.',
       );
     }
 
