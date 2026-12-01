@@ -1,3 +1,14 @@
+export const getPacificQuotaDate = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+};
+
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -38,11 +49,14 @@ const worker = {
       return json({ error: "Query must contain between 1 and 100 characters." }, 400);
     }
 
-    if (!env.YOUTUBE_API_KEY) {
-      return json({ error: "Search service is not configured." }, 503);
+    // Preview deployments must never fall back to the production API key.
+    const apiKey = env.DEPLOYMENT_ENV === "preview"
+      ? env.PREVIEW_YOUTUBE_API_KEY
+      : env.YOUTUBE_API_KEY;
+    if (!apiKey) {
+      return json({ error: "Search service is not configured for this environment." }, 503);
     }
 
-    // Cloudflare's per-IP limiter is an abuse-reduction layer, not a global quota.
     const clientIp = request.headers.get("CF-Connecting-IP");
     if (!env.RATE_LIMITER || !clientIp) {
       return json({ error: "Search service is temporarily unavailable." }, 503);
@@ -61,7 +75,6 @@ const worker = {
       return json({ error: "Search service is temporarily unavailable." }, 503);
     }
 
-    // One globally shared SQLite Durable Object reserves quota before the upstream call.
     const configuredBudget = Number(env.DAILY_SEARCH_BUDGET || 80);
     if (!Number.isInteger(configuredBudget) || configuredBudget < 1 || configuredBudget > 100) {
       return json({ error: "Search service quota is not configured safely." }, 503);
@@ -80,7 +93,6 @@ const worker = {
         );
       }
     } catch (_) {
-      // Fail closed: never call YouTube if the shared quota guard is unavailable.
       return json({ error: "Search service is temporarily unavailable." }, 503);
     }
 
@@ -91,7 +103,7 @@ const worker = {
       maxResults: "10",
       safeSearch: "moderate",
       q: query,
-      key: env.YOUTUBE_API_KEY,
+      key: apiKey,
     }).toString();
 
     try {
@@ -138,6 +150,5 @@ const worker = {
     }
   },
 };
-
 
 export default worker;
