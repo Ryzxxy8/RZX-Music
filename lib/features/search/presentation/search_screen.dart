@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/youtube_search_repository.dart';
 import '../domain/youtube_video.dart';
+import '../../player/presentation/video_player_screen.dart';
 
 const _searchBlue = Color(0xFF3D8BFF);
 const _searchSurface = Color(0xFF121826);
@@ -155,7 +156,16 @@ class _VideoResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => VideoPlayerScreen(video: video),
+          ),
+        );
+      },
+      child: Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: _searchSurface,
@@ -209,6 +219,7 @@ class _VideoResultTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
+      ),
       ),
     );
   }
