@@ -42,6 +42,26 @@ export default {
       return json({ error: "Search service is not configured." }, 503);
     }
 
+    // Cloudflare's Rate Limiting binding is enforced before any YouTube API call.
+    // Fail closed if the binding or client IP is unavailable.
+    const clientIp = request.headers.get("CF-Connecting-IP");
+    if (!env.RATE_LIMITER || !clientIp) {
+      return json({ error: "Search service is temporarily unavailable." }, 503);
+    }
+
+    try {
+      const { success } = await env.RATE_LIMITER.limit({ key: clientIp });
+      if (!success) {
+        return json(
+          { error: "Too many search requests. Please try again in a minute." },
+          429,
+          { "Retry-After": "60" }
+        );
+      }
+    } catch (_) {
+      return json({ error: "Search service is temporarily unavailable." }, 503);
+    }
+
     const youtubeUrl = new URL("https://www.googleapis.com/youtube/v3/search");
     youtubeUrl.search = new URLSearchParams({
       part: "snippet",
