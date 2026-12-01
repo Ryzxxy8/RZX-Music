@@ -1,5 +1,3 @@
-import { DurableObject } from "cloudflare:workers";
-
 const getPacificQuotaDate = (date = new Date()) => {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles",
@@ -11,9 +9,9 @@ const getPacificQuotaDate = (date = new Date()) => {
   return `${values.year}-${values.month}-${values.day}`;
 };
 
-export class QuotaGuard extends DurableObject {
+export class QuotaGuard {
   constructor(ctx, env) {
-    super(ctx, env);
+    this.ctx = ctx;
     this.ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS daily_search_usage (
         quota_date TEXT PRIMARY KEY,
