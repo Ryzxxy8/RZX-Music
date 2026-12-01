@@ -61,16 +61,39 @@ void main() {
       client.close();
     });
 
-    test('returns a clear error when the backend is not configured', () async {
+    test('rejects non-HTTPS backend URLs before making a request', () async {
+      var requestCount = 0;
+      final client = MockClient((request) async {
+        requestCount++;
+        return http.Response(jsonEncode({'items': []}), 200);
+      });
       final repository = YouTubeSearchRepository(
-        client: MockClient((request) async => http.Response('', 200)),
+        client: client,
+        baseUrl: 'http://api.example.com',
+      );
+
+      await expectLater(
+        repository.search('test'),
+        throwsA(isA<YouTubeSearchException>()),
+      );
+      expect(requestCount, 0);
+      client.close();
+    });
+
+    test('returns a clear error when the backend is not configured', () async {
+      final client = MockClient(
+        (request) async => http.Response('', 200),
+      );
+      final repository = YouTubeSearchRepository(
+        client: client,
         baseUrl: '',
       );
 
-      expect(
-        () => repository.search('test'),
+      await expectLater(
+        repository.search('test'),
         throwsA(isA<YouTubeSearchException>()),
       );
+      client.close();
     });
 
     test('handles server errors without exposing response details', () async {
@@ -82,8 +105,8 @@ void main() {
         baseUrl: 'https://api.example.com',
       );
 
-      expect(
-        () => repository.search('test'),
+      await expectLater(
+        repository.search('test'),
         throwsA(isA<YouTubeSearchException>()),
       );
       client.close();
