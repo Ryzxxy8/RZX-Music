@@ -3,14 +3,14 @@
 **A modern music discovery app for iOS and Android.**  
 **iOS နှင့် Android အတွက် ခေတ်မီ Music Discovery App။**
 
-> Status: **Early development** — Flutter UI foundation and GitHub CI are present. YouTube Search, embedded playback, native platform builds, and public releases are not complete yet.
+> Status: **Early development** — Flutter UI foundation, YouTube Search API backend, and client search integration are present on feature branches. Embedded playback, native platform builds, and public releases are not complete yet.
 
 ## ✨ Product direction
 
 - Cross-platform app: Flutter + Dart
 - Visual direction: Modern Dark with Electric Blue accents
 - State management dependency: Riverpod
-- Primary discovery source: YouTube (planned integration)
+- Primary discovery source: YouTube Search API through the Cloudflare Worker backend
 - Playback: supported YouTube embedded player only
 - Languages: English now; Myanmar localization planned
 
@@ -25,8 +25,8 @@
 
 ## 🚧 Not implemented yet
 
-- YouTube Data API search and secure backend proxy
-- Search result model, loading/error/result UI
+- YouTube Data API search through the Cloudflare Worker backend (verified with a live search request)
+- YouTube search result model, loading/error/result UI, and HTTP repository
 - YouTube embedded player
 - Saved-video persistence and playlists
 - Generated iOS and Android platform projects
@@ -40,7 +40,7 @@
 | Framework | Flutter |
 | Language | Dart |
 | State management | Riverpod dependency present; feature usage evolving |
-| HTTP client | To be added for API integration |
+| HTTP client | `http` package; Cloudflare Worker endpoint configured as the default search API |
 | CI | GitHub Actions Flutter CI |
 | Tests | Initial widget test; expand with each feature |
 | API credentials | Must remain server-side; never commit keys |
