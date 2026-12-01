@@ -15,6 +15,7 @@ void main() {
       expect(video.videoId, 'abc123');
       expect(video.title, 'Test song');
       expect(video.channelTitle, 'Test artist');
+      expect(video.thumbnailUrl, 'https://example.com/thumb.jpg');
       expect(video.publishedAt, DateTime.utc(2026, 1, 1));
     });
 
@@ -24,6 +25,18 @@ void main() {
           'title': 'Missing ID',
           'channelTitle': 'Artist',
           'thumbnailUrl': 'https://example.com/thumb.jpg',
+        }),
+        throwsFormatException,
+      );
+    });
+
+    test('rejects an insecure thumbnail URL', () {
+      expect(
+        () => YouTubeVideo.fromJson({
+          'videoId': 'abc123',
+          'title': 'Test song',
+          'channelTitle': 'Artist',
+          'thumbnailUrl': 'http://example.com/thumb.jpg',
         }),
         throwsFormatException,
       );
