@@ -1,0 +1,13 @@
+{
+  "name": "rzx-music-youtube-proxy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

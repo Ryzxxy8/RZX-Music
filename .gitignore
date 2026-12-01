@@ -35,6 +35,9 @@ captures/
 # Java / Kotlin
 *.class
 
+# Cloudflare Workers local secrets
+.dev.vars*
+
 # Node / JavaScript tooling (if used for shared tooling)
 node_modules/
 .npm/

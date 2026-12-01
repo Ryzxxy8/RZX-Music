@@ -1,95 +1,93 @@
 # RZX Music — Technical Architecture
 
-**Status:** Proposed architecture  
+**Status:** Proposed architecture with initial Flutter UI implemented  
 **Framework:** Flutter + Dart  
-**Primary content source:** YouTube  
-**Playback:** YouTube embedded player
+**State management:** Riverpod dependency present  
+**Primary discovery source:** YouTube  
+**Playback:** Supported YouTube embedded player only
 
-## 1. High-level structure
+## 1. Current implementation
 
-- **Flutter presentation layer:** Home, Search, Library, Video Player, and Settings screens.
-- **Application state:** Riverpod (proposed) for search, saved references, navigation-related state, and player UI state.
-- **YouTube data layer:** a repository/service that calls YouTube Data API endpoints needed for search and video metadata.
-- **Player integration:** evaluate `youtube_player_flutter` 11.x, which currently uses the official YouTube IFrame Player API through the `youtube_player` engine. Confirm package compatibility and policy compliance in a real device build before locking the dependency. The app must preserve required player functionality, branding, controls, and ads.
-- **Local persistence:** store user preferences and saved YouTube video IDs / references locally; do not store downloaded YouTube media.
-- **Backend:** not required for the first prototype unless needed to protect API credentials, manage quotas, or support a future authorized account feature.
+- Flutter app entry point at `lib/main.dart`.
+- Material 3 dark theme with Electric Blue accents.
+- Home, Search, Library, and Settings screens.
+- Initial GitHub Actions workflow for dependency installation, static analysis, and widget tests.
+- Riverpod is included in `pubspec.yaml`; feature-specific state architecture is still being developed.
 
-## 2. Main data flow
+The current Search screen is a UI placeholder, not a working YouTube search client.
 
-1. User enters a search query.
-2. Search controller validates the query and calls the YouTube data repository.
-3. Repository requests permitted video search metadata.
-4. UI renders results using returned title, channel, thumbnail, and video ID.
-5. User selects a result.
-6. Player screen loads that video through the supported embedded YouTube player.
-7. User may save the video reference to a local list, subject to current platform terms.
+## 2. Planned search data flow
 
-## 3. Suggested Flutter folder layout
+1. User enters a query in the Flutter Search screen.
+2. Client validates the query.
+3. Client calls a controlled backend endpoint, for example `GET /api/youtube/search?query=<encoded-query>`.
+4. Backend validates the request and calls YouTube Data API using a server-side API key.
+5. Backend returns a minimal normalized response containing video ID, title, channel title, thumbnail URL, and optional publication date.
+6. Flutter parses and displays the results.
+7. Selecting a result opens it through a supported YouTube embedded player integration.
 
+### Example normalized response
+
+```json
+{
+  "items": [
+    {
+      "videoId": "VIDEO_ID",
+      "title": "Video title",
+      "channelTitle": "Channel name",
+      "thumbnailUrl": "https://example.invalid/thumbnail.jpg",
+      "publishedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "nextPageToken": null
+}
 ```
+
+The example is a contract illustration, not a live API response.
+
+## 3. Credential and backend boundary
+
+- Never place a YouTube Data API key in Dart source, app assets, build arguments embedded in a distributed binary, or Git history.
+- Flutter should call the backend endpoint; the backend stores and uses the key.
+- Apply API restrictions, quota monitoring, request validation, rate limiting, and safe error handling on the backend.
+- Do not claim live search is operational until the backend is deployed and tested against the real API.
+
+## 4. Suggested Flutter feature layout
+
+```text
 lib/
-  app/
-    app.dart
-    router.dart
-    theme/
-      app_theme.dart
   core/
     config/
-    errors/
     networking/
-    storage/
-    widgets/
   features/
-    home/
-      data/
-      domain/
-      presentation/
     search/
       data/
       domain/
       presentation/
+    home/
     library/
-      data/
-      domain/
-      presentation/
     player/
-      domain/
-      presentation/
     settings/
-      data/
-      domain/
-      presentation/
-  l10n/
   main.dart
+test/
+  features/
+    search/
 ```
 
-## 4. Candidate player package
+Introduce only the folders and abstractions needed by each implemented feature.
 
-Current package research (December 1, 2026): `youtube_player_flutter` 11.0.0 is listed on pub.dev and uses the official YouTube IFrame Player API. Its published requirements are Dart 3.14+ / Flutter 3.50+, Android API 24+, and iOS 15+; iOS uses Swift Package Manager. These requirements are a candidate baseline only and must be checked against the Flutter toolchain available for the project before implementation. The older `youtube_player_iframe` package is marked no longer maintained / superseded, so it should not be selected for a new project without a strong reason.
+## 5. Player integration
 
-Package reference: https://pub.dev/packages/youtube_player_flutter
+Evaluate a currently maintained package that uses the official YouTube IFrame Player API. Verify package compatibility with the project's Flutter SDK and supported iOS/Android versions before adding it. Keep the YouTube player visible and functional, preserving required controls, branding, ads, and playback behavior.
 
-## 5. Important constraints
+## 6. Policy and product constraints
 
-- Use YouTube Data API only for capabilities documented and permitted by the API.
-- Use an authorized embedded player for playback.
+- Use YouTube Data API only for documented and permitted capabilities.
 - Do not extract, download, cache, or separately play YouTube audio/video.
-- Do not obscure or remove required player controls, branding, or ads.
-- Do not promise background or audio-only playback for YouTube content unless an explicitly authorized YouTube capability permits it.
-- Protect API keys. Do not commit secrets to Git. Apply API restrictions and review whether a backend proxy is needed.
-- Review the current YouTube API Services Terms and Developer Policies before implementation and release.
+- Do not hide or remove required player controls, branding, or ads.
+- Do not promise background or audio-only playback for YouTube content unless explicitly authorized by an applicable YouTube product/API.
+- Review current YouTube API Services Terms and Developer Policies before implementation and release.
 
-## 6. Initial implementation milestones
+## 7. Build and release
 
-1. Create Flutter project scaffold and verify it builds.
-2. Add app theme, navigation, and placeholder screens.
-3. Add YouTube Data API search service and result models.
-4. Build the Search screen with loading, empty, and error states.
-5. Integrate and test the embedded YouTube player.
-6. Add local saved-video references and playlists.
-7. Add Myanmar / English localization.
-8. Test on Android and iOS, then review policy compliance.
-
-## 7. Build and release notes
-
-Flutter supports a shared codebase, but iOS signing and release builds require macOS with Xcode or a compatible macOS cloud build service. Android builds can be produced in a suitable Linux or cloud environment. Keep signing credentials and API secrets out of the repository.
+GitHub Actions currently runs Flutter dependency installation, analysis, and widget tests. This is not equivalent to a physical-device build. iOS builds require macOS with Xcode; Android builds require the Android toolchain. Keep signing credentials and API secrets out of the repository.

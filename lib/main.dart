@@ -4,6 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'features/search/presentation/search_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child: RzxMusicApp()));
@@ -176,48 +177,6 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         const _MiniPlayer(),
-      ],
-    );
-  }
-}
-
-class SearchScreen extends StatelessWidget {
-  const SearchScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'Search',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Find songs, artists and music videos.',
-          style: TextStyle(color: _muted),
-        ),
-        const SizedBox(height: 22),
-        TextField(
-          decoration: InputDecoration(
-            hintText: 'Search music on YouTube',
-            prefixIcon: const Icon(Icons.search, color: _blue),
-            filled: true,
-            fillColor: _surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        const _EmptyState(
-          icon: Icons.travel_explore,
-          title: 'Ready to discover?',
-          message:
-              'YouTube search will be connected in the next development step.',
-        ),
       ],
     );
   }
