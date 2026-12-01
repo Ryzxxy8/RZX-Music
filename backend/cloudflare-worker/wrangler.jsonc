@@ -8,6 +8,7 @@
     "enabled": true
   },
   "vars": {
+    "DEPLOYMENT_ENV": "production",
     "DAILY_SEARCH_BUDGET": "80"
   },
   "ratelimits": [
@@ -35,6 +36,10 @@
     }
   ],
   "previews": {
+    "vars": {
+      "DEPLOYMENT_ENV": "preview",
+      "DAILY_SEARCH_BUDGET": "5"
+    },
     "ratelimits": [
       {
         "name": "RATE_LIMITER",
