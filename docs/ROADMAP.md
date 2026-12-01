@@ -21,13 +21,13 @@ This roadmap distinguishes implemented work from planned work. A task is complet
 
 ## Phase 2 — YouTube Search
 
-- [ ] Define and implement backend search endpoint with server-side API key
-- [ ] Add search result model and response parsing
-- [ ] Add client API repository
-- [ ] Add search input, submit/debounce, and validation
-- [ ] Add loading, results, empty, and error states
-- [ ] Add unit and widget tests
-- [ ] Verify with a real backend and YouTube Data API project
+- [x] Define and implement backend search endpoint with server-side API key
+- [x] Add search result model and response parsing
+- [x] Add client API repository
+- [x] Add search input, submit, and basic validation
+- [x] Add loading, results, empty, and error states
+- [x] Add repository unit tests
+- [x] Verify deployed Cloudflare Worker with a live YouTube Data API search response
 
 ## Phase 3 — Embedded playback and library
 
