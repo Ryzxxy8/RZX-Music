@@ -5,110 +5,107 @@
 ## 1. Main navigation
 
 Proposed bottom navigation:
-1. **Home** — library overview and recently played items
-2. **Search** — search available tracks and artists
-3. **Library** — tracks, playlists, and favorites
-4. **Settings** — playback, appearance, language, and app information
+1. **Home** — music discovery and featured YouTube music videos
+2. **Search** — search YouTube for music videos and artists
+3. **Library** — saved video references and in-app playlists
+4. **Settings** — appearance, language, and app information
 
-A persistent mini-player sits above the bottom navigation while a track is selected or playing.
+A compact now-playing strip may appear when a YouTube item is selected, but it must not imply unsupported background or audio-only playback. Tapping it opens the player screen.
 
 ## 2. Home
 
-Purpose: provide a quick route back to music.
+Purpose: help users discover music videos.
 
 Suggested content:
-- Greeting / RZX Music header
-- Recently played
-- Playlists
-- Browse library action
-- Mini-player
+- RZX Music header
+- Featured / curated music-video sections
+- Popular or trending discovery section when supported by available API data
+- Recently viewed items (if stored)
+- Search action
+- Mini-player / selected-video strip when relevant
 
 States:
-- First use: explain how to add or grant access to music, depending on the chosen source.
-- Empty library: show a clear next action.
+- First use: explain that music playback uses the YouTube player.
 - Loading: show lightweight placeholders.
+- Empty: suggest searching for an artist or song.
 - Error: explain the issue and provide retry where appropriate.
 
 ## 3. Search
 
-Purpose: find music in the available library.
+Purpose: find music videos on YouTube.
 
 Flow:
 1. User opens Search.
-2. User enters a title, artist, or album.
-3. Matching results appear.
-4. User selects a track to play or opens its options.
+2. User enters a song title, artist, or other query.
+3. The app requests matching video results from YouTube Data API.
+4. Results display thumbnail, title, and channel.
+5. User selects a result to open its player screen.
 
-States: empty query, no results, loading, and search error.
+States: empty query, no results, loading, quota / API error, network error, and unavailable result.
 
 ## 4. Library
 
-Purpose: organize music.
+Purpose: organize saved YouTube video references.
 
 Suggested sections:
-- All tracks
-- Playlists
-- Favorites
-- Recently played
+- Saved videos
+- In-app playlists
+- Recently viewed (if enabled)
 
 Playlist flow:
 1. Select Create playlist.
 2. Enter a playlist name.
 3. Save the playlist.
-4. Add tracks from a track's options or the playlist screen.
-5. Reorder or remove tracks.
+4. Add YouTube video references from a result or player screen.
+5. Reorder or remove saved references.
 
-## 5. Mini-player and Now Playing
+Saved items are references to YouTube content, not downloaded audio or video files. Any persistence or presentation must follow applicable YouTube terms.
 
-Mini-player:
-- Artwork thumbnail
-- Track title and artist
-- Play / pause
-- Tap to open Now Playing
+## 5. Video Player
 
-Now Playing:
-- Large artwork area
-- Track title and artist
-- Previous, play / pause, next
-- Seek bar and elapsed / remaining time
-- Queue access
-- Favorite action (planned)
+Purpose: play the selected YouTube item through the supported embedded player.
 
-The player must communicate loading, paused, playing, and playback-error states.
+Screen content:
+- Visible and functional YouTube embedded player
+- Video title and channel information
+- YouTube-required controls, branding, and ads as applicable
+- Save / add-to-playlist action where permitted
+- Related app navigation that does not obstruct required player functionality
 
-## 6. Queue
+The app must not extract the audio stream, hide the video to create an audio-only player, suppress ads, or claim unsupported background playback. The embedded player owns playback controls and behavior.
 
-Flow:
-1. Open Queue from Now Playing.
-2. View upcoming tracks.
-3. Select a track to play next.
-4. Remove or reorder tracks.
-5. Clear the queue only after a clear user action.
+States:
+- Loading player
+- Playing / paused (reflect the embedded player's actual state)
+- Video unavailable or restricted
+- Network / player error
+- User exits player
 
-## 7. Settings
+## 6. Settings
 
 Proposed groups:
-- Playback: behavior and controls
-- Appearance: theme
+- Appearance: dark theme and accent
 - Language: English / Myanmar
-- Permissions: explain device access
 - About: app version, licenses, and acknowledgements
+- Privacy: explain data and API usage
 
-Do not show settings for features that have not been implemented.
+Do not show settings for features that have not been implemented. Do not add a background-playback toggle for YouTube content unless a supported authorized capability is available.
 
-## 8. Visual direction
+## 7. Visual direction
 
 - Background: near-black / charcoal
 - Surfaces: layered dark gray
 - Accent: Electric Blue
 - Text: high-contrast primary and muted secondary text
-- Controls: large, touch-friendly playback targets
-- Motion: subtle transitions that do not interfere with playback
+- Cards: artwork / thumbnail-led discovery cards
+- Controls: touch-friendly app navigation and save actions
+- Motion: subtle transitions that do not interfere with the embedded player
 
-## 9. Open UX decisions
+## 8. Open UX decisions
 
 - Final navigation labels and icons
-- Whether Library and Home should be separate tabs
-- Exact artwork behavior when metadata is missing
-- Supported source and permission onboarding
+- Exact Home discovery sections and data source
+- Whether user sign-in is needed
+- Local storage method for saved video references
+- Supported player package / implementation
 - Minimum text sizes and accessibility review
