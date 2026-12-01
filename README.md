@@ -1,33 +1,49 @@
 # RZX Music
 
-**A modern music player for iOS and Android.**  
-**iOS နှင့် Android အတွက် ခေတ်မီ Music Player Project။**
+**A modern music discovery app for iOS and Android.**  
+**iOS နှင့် Android အတွက် ခေတ်မီ Music Discovery App။**
 
-> Status: **Early setup** — this repository currently contains project documentation and starter configuration. The application implementation and verified release downloads have not been added yet.
+> Status: **Early development** — Flutter UI foundation and GitHub CI are present. YouTube Search, embedded playback, native platform builds, and public releases are not complete yet.
 
-## ✨ Vision
+## ✨ Product direction
 
-RZX Music aims to provide a clean, responsive, and enjoyable music-listening experience across mobile platforms.
-
-- Cross-platform direction: iOS and Android
+- Cross-platform app: Flutter + Dart
 - Visual direction: Modern Dark with Electric Blue accents
-- Product focus: music library, playback, playlists, and a polished listening experience
-- Languages: English and Myanmar (planned)
+- State management dependency: Riverpod
+- Primary discovery source: YouTube (planned integration)
+- Playback: supported YouTube embedded player only
+- Languages: English now; Myanmar localization planned
 
-## 🧭 Project status
+## ✅ Implemented
 
-| Area | Status |
+- Material 3 dark theme and Electric Blue accent
+- Home, Search, Library, and Settings navigation
+- Discovery and empty-state UI placeholders
+- Mini-player placeholder (not functional playback)
+- Flutter GitHub Actions workflow for dependency install, analysis, and widget tests
+- Initial Home screen widget test
+
+## 🚧 Not implemented yet
+
+- YouTube Data API search and secure backend proxy
+- Search result model, loading/error/result UI
+- YouTube embedded player
+- Saved-video persistence and playlists
+- Generated iOS and Android platform projects
+- Myanmar localization
+- Device builds and release artifacts
+
+## 🧰 Technology
+
+| Area | Current state |
 |---|---|
-| Repository setup | In progress |
-| Product requirements | Planned |
-| UI/UX design | Planned |
-| iOS application | Not started |
-| Android application | Not started |
-| Playback engine | Not started |
-| Automated tests | Not started |
-| Public releases | Not available |
-
-See [the roadmap](docs/ROADMAP.md) for planned milestones.
+| Framework | Flutter |
+| Language | Dart |
+| State management | Riverpod dependency present; feature usage evolving |
+| HTTP client | To be added for API integration |
+| CI | GitHub Actions Flutter CI |
+| Tests | Initial widget test; expand with each feature |
+| API credentials | Must remain server-side; never commit keys |
 
 ## 🗂️ Repository structure
 
@@ -35,40 +51,58 @@ See [the roadmap](docs/ROADMAP.md) for planned milestones.
 RZX-Music/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.md
-│   │   └── feature_request.md
-│   └── PULL_REQUEST_TEMPLATE.md
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/flutter-ci.yml
 ├── docs/
+│   ├── DEVELOPMENT_STATUS.md
+│   ├── PRODUCT_SPEC.md
 │   ├── PROJECT_STRUCTURE.md
-│   └── ROADMAP.md
-├── .gitignore
+│   ├── ROADMAP.md
+│   └── TECHNICAL_ARCHITECTURE.md
+├── lib/
+│   └── main.dart
+├── test/
+│   └── widget_test.dart
+├── analysis_options.yaml
+├── pubspec.yaml
 ├── CONTRIBUTING.md
 ├── README.md
 └── SECURITY.md
 ```
 
-The structure will evolve when the application framework and native project layout are selected.
+## 🚀 Development
 
-## 🚀 Getting started
+The repository has a Flutter application entry point and a GitHub Actions workflow. To run locally, use a Flutter SDK compatible with the SDK constraint in `pubspec.yaml`:
 
-At this stage, there is no runnable application yet.
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
 
-1. Read this overview.
-2. Review [the roadmap](docs/ROADMAP.md).
-3. Check [contribution guidelines](CONTRIBUTING.md) before proposing changes.
-4. Open an issue to report a problem or suggest a feature.
+iOS builds require macOS with Xcode. Android builds require the Android toolchain. GitHub CI success does not by itself confirm a physical-device build.
 
-## 🔐 Security
+## 🔐 YouTube and security requirements
 
-Please do not publish passwords, API keys, signing keys, private tokens, or personal data in issues or commits. See [SECURITY.md](SECURITY.md) for responsible reporting guidance.
+- Use YouTube Data API only for permitted search metadata.
+- Keep the YouTube API key on a backend; do not ship it in the Flutter app or commit it to Git.
+- Play selected videos through an authorized YouTube embedded player.
+- Do not extract, download, cache, or separately play YouTube audio/video.
+- Preserve required player controls, branding, ads, and playback behavior.
+- Review current YouTube API Services Terms and Developer Policies before release.
+
+## 🗺️ Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) for the implementation status.
 
 ## 🤝 Contributing
 
-Contributions, ideas, and constructive feedback are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Never include API keys, passwords, signing credentials, or private tokens.
 
 ## 📄 License
 
-No license has been selected yet. Until a license is added, do not assume that this project's source code may be reused, redistributed, or modified.
+No license has been selected yet. Do not assume the source may be reused, redistributed, or modified until a license is added.
 
 ---
 
