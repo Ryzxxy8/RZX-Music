@@ -3,16 +3,19 @@
 Cloudflare Worker proxy for the Flutter app's existing endpoint:
 `GET /api/youtube/search?query=...`
 
-## Security
+## Security and quota protection
 
-- Set `YOUTUBE_API_KEY` as a Cloudflare **Secret**. Never put it in source code, Wrangler vars, Flutter, or GitHub.
-- Cloudflare's `RATE_LIMITER` binding allows at most **30 requests per client IP per 60-second period** before the Worker returns HTTP `429` with `Retry-After: 60`.
-- The Worker fails closed with HTTP `503` if the rate-limit binding or Cloudflare client IP header is unavailable. Requests rejected by the limiter are not forwarded to YouTube.
-- Cloudflare's rate limiting is approximate and data-center-local; it is an abuse-reduction control, not a strict global quota or authentication system. Review usage and configure a YouTube API quota limit in Google Cloud as an additional safeguard.
-- CORS is not authentication. The public endpoint can still be called by non-browser clients; rate limiting helps reduce abuse.
+- Store `YOUTUBE_API_KEY` as a Cloudflare **Secret**. Never put it in source code, Wrangler vars, Flutter, or GitHub.
+- The per-IP Cloudflare `RATE_LIMITER` allows **10 requests per IP per 60 seconds** and returns HTTP `429` with `Retry-After: 60` when exceeded.
+- A SQLite-backed Cloudflare Durable Object (`QUOTA_GUARD`) atomically reserves requests against one shared daily budget before any YouTube API call. It is shared by all clients and fails closed with HTTP `503` if unavailable.
+- `DAILY_SEARCH_BUDGET` defaults to **80** requests per quota day. This leaves a safety margin below YouTube's documented default of 100 `search.list` calls per day. **Verify the actual Search Queries quota for your Google Cloud project** and lower this setting if the project's cap is lower or other clients use the same key. Increase it only after confirming the real quota and reserving capacity for other usage.
+- The daily counter resets according to `America/Los_Angeles` calendar date, matching YouTube's documented midnight Pacific Time quota reset. Requests reserved by the Worker remain counted even if YouTube later returns an error; this is intentionally conservative.
+- The Durable Object uses SQLite storage and a single atomic UPSERT, so simultaneous requests cannot overrun the configured daily budget.
+- Cloudflare's per-IP rate limiting is approximate and data-center-local; it is an additional abuse-reduction layer, not the global quota control.
+- CORS is not authentication. The public `workers.dev` endpoint can still be called by non-browser clients; the per-IP limiter and shared daily budget limit abuse but do not identify individual app users.
+- Upstream YouTube `403` responses are mapped to `429`; other upstream failures are mapped to `502` without exposing upstream details.
 - This Worker returns YouTube search metadata only.
 - Playback must use an authorized YouTube embedded player. Do not download, extract, cache, or separately play YouTube media.
-- The endpoint validates query length and does not expose upstream API error details.
 
 ## Cloudflare setup (iPhone browser)
 
@@ -21,8 +24,9 @@ Cloudflare Worker proxy for the Flutter app's existing endpoint:
 3. Confirm its Git integration uses repository `Ryzxxy8/RZX-Music` and root directory `backend/cloudflare-worker`.
 4. Keep the production deployment branch unchanged until the PR is reviewed and merged deliberately.
 5. In **Settings → Variables and Secrets**, confirm `YOUTUBE_API_KEY` is stored as a **Secret**.
-6. The `RATE_LIMITER` binding is declared in `wrangler.jsonc`; Wrangler provisions/configures it during deployment.
-7. Deploy the feature branch only to a preview/staging environment if available. Do not change production deployment settings just to test this PR.
+6. Confirm `DAILY_SEARCH_BUDGET` is set to a safe value for the actual Google Cloud Search Queries quota. Wrangler's committed default is 80.
+7. The `RATE_LIMITER` and `QUOTA_GUARD` bindings and SQLite Durable Object migration are declared in `wrangler.jsonc`. The preview config uses isolated preview resources.
+8. Deploy the feature branch only to a preview/staging environment if available. Do not change production deployment settings just to test this PR.
 
 ## Flutter configuration
 
@@ -35,6 +39,14 @@ flutter run --dart-define=RZX_API_BASE_URL=https://YOUR-WORKER-URL
 The Flutter repository appends `/api/youtube/search` itself. Do not add that path to `RZX_API_BASE_URL`.
 
 ## Test
+
+From this directory:
+
+```sh
+npm ci
+npm test
+npx wrangler deploy --dry-run
+```
 
 Open this URL in a browser, replacing the host and query:
 
