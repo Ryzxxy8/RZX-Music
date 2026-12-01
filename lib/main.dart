@@ -35,7 +35,7 @@ class RzxMusicApp extends StatelessWidget {
         ),
         navigationBarTheme: NavigationBarThemeData(
           backgroundColor: _surface,
-          indicatorColor: _blue.withValues(alpha: 0.18),
+          indicatorColor: _blue.withOpacity(0.18),
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => TextStyle(
               color: states.contains(WidgetState.selected) ? _blue : _muted,
@@ -212,7 +212,7 @@ class _SearchPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withValues(alpha: 0.05))),
+      decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withOpacity(0.05))),
       child: const Row(children: [Icon(Icons.search, color: _blue), SizedBox(width: 12), Text('What do you want to hear?', style: TextStyle(color: _muted)), Spacer(), Icon(Icons.arrow_forward_ios, size: 14, color: _muted)]),
     );
   }
@@ -267,7 +267,7 @@ class _MoodChip extends StatelessWidget {
       avatar: Icon(icon, size: 16, color: _blue),
       label: Text(label),
       backgroundColor: _surface,
-      side: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+      side: BorderSide(color: Colors.white.withOpacity(0.06)),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
     );
   }
