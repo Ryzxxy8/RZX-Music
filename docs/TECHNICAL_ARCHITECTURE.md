@@ -1,6 +1,6 @@
 # RZX Music — Technical Architecture
 
-**Status:** Proposed architecture with initial Flutter UI implemented  
+**Status:** Search API and initial embedded YouTube player implemented  
 **Framework:** Flutter + Dart  
 **State management:** Riverpod dependency present  
 **Primary discovery source:** YouTube  
@@ -78,7 +78,7 @@ Introduce only the folders and abstractions needed by each implemented feature.
 
 ## 5. Player integration
 
-Evaluate a currently maintained package that uses the official YouTube IFrame Player API. Verify package compatibility with the project's Flutter SDK and supported iOS/Android versions before adding it. Keep the YouTube player visible and functional, preserving required controls, branding, ads, and playback behavior.
+Playback uses `youtube_player_flutter` 11, which is powered by the official YouTube IFrame Player API. It requires Dart 3.14+, Flutter 3.50+, Android API 24+, and iOS 15+. iOS builds require Swift Package Manager; CocoaPods is not supported. Keep the YouTube player visible and functional, preserving required controls, branding, ads, and playback behavior.
 
 ## 6. Policy and product constraints
 
