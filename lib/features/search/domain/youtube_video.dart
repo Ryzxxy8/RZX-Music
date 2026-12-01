@@ -18,11 +18,17 @@ class YouTubeVideo {
     final title = json['title'];
     final channelTitle = json['channelTitle'];
     final thumbnailUrl = json['thumbnailUrl'];
+    final thumbnailUri =
+        thumbnailUrl is String ? Uri.tryParse(thumbnailUrl) : null;
+
     if (videoId is! String ||
         title is! String ||
         channelTitle is! String ||
-        thumbnailUrl is! String ||
-        videoId.isEmpty) {
+        videoId.isEmpty ||
+        thumbnailUri == null ||
+        thumbnailUri.scheme != 'https' ||
+        thumbnailUri.host.isEmpty ||
+        thumbnailUri.userInfo.isNotEmpty) {
       throw const FormatException('Invalid YouTube search item.');
     }
 
@@ -31,7 +37,7 @@ class YouTubeVideo {
       videoId: videoId,
       title: title,
       channelTitle: channelTitle,
-      thumbnailUrl: thumbnailUrl,
+      thumbnailUrl: thumbnailUri.toString(),
       publishedAt: publishedAtValue is String
           ? DateTime.tryParse(publishedAtValue)
           : null,
