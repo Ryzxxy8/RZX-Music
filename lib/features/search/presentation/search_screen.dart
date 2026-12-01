@@ -1,3 +1,5 @@
+// Flutter stable currently provides the Material widgets used by this screen.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../data/youtube_search_repository.dart';
