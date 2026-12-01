@@ -3,13 +3,13 @@
 **A modern music discovery app for iOS and Android.**  
 **iOS နှင့် Android အတွက် ခေတ်မီ Music Discovery App။**
 
-> Status: **Early development** — Flutter UI foundation, YouTube Search API backend, and client search integration are present on feature branches. Embedded playback, native platform builds, and public releases are not complete yet.
+> Status: **Early development** — Flutter UI foundation and YouTube Search integration are available on feature branches. The deployed Cloudflare Worker search endpoint has been verified with a live request. Embedded playback, generated native platform projects, device builds, and public releases are not complete yet.
 
 ## ✨ Product direction
 
 - Cross-platform app: Flutter + Dart
 - Visual direction: Modern Dark with Electric Blue accents
-- State management dependency: Riverpod
+- State management dependency: Riverpod (dependency present; feature usage is evolving)
 - Primary discovery source: YouTube Search API through the Cloudflare Worker backend
 - Playback: supported YouTube embedded player only
 - Languages: English now; Myanmar localization planned
@@ -22,16 +22,20 @@
 - Mini-player placeholder (not functional playback)
 - Flutter GitHub Actions workflow for dependency install, analysis, and widget tests
 - Initial Home screen widget test
+- YouTube search result model and response parsing
+- Search HTTP repository and Search screen loading, results, empty, and error states
+- Cloudflare Worker backend endpoint for YouTube search
+- Live verification of the deployed Worker search endpoint (10 results returned for an `Imagine Dragons` query)
+- Flutter repository default endpoint configuration for the Cloudflare Worker on `feature/connect-cloudflare-search-api`
 
 ## 🚧 Not implemented yet
 
-- YouTube Data API search through the Cloudflare Worker backend (verified with a live search request)
-- YouTube search result model, loading/error/result UI, and HTTP repository
-- YouTube embedded player
+- YouTube embedded player and playback controls
 - Saved-video persistence and playlists
 - Generated iOS and Android platform projects
 - Myanmar localization
-- Device builds and release artifacts
+- Physical-device builds and release artifacts
+- End-to-end verification of the Flutter app calling the deployed Worker on a device
 
 ## 🧰 Technology
 
@@ -40,9 +44,10 @@
 | Framework | Flutter |
 | Language | Dart |
 | State management | Riverpod dependency present; feature usage evolving |
-| HTTP client | `http` package; Cloudflare Worker endpoint configured as the default search API |
+| HTTP client | `http` package; Cloudflare Worker endpoint configured as the default search API on the integration branch |
+| Backend | Cloudflare Worker; YouTube API key remains server-side |
 | CI | GitHub Actions Flutter CI |
-| Tests | Initial widget test; expand with each feature |
+| Tests | Initial Home widget test and YouTube search repository unit tests |
 | API credentials | Must remain server-side; never commit keys |
 
 ## 🗂️ Repository structure
@@ -52,7 +57,13 @@ RZX-Music/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/flutter-ci.yml
+│   └── workflows/
+│       └── flutter-ci.yml
+├── backend/
+│   └── cloudflare-worker/
+│       ├── package.json
+│       └── src/
+│           └── index.js
 ├── docs/
 │   ├── DEVELOPMENT_STATUS.md
 │   ├── PRODUCT_SPEC.md
@@ -60,8 +71,15 @@ RZX-Music/
 │   ├── ROADMAP.md
 │   └── TECHNICAL_ARCHITECTURE.md
 ├── lib/
+│   ├── features/
+│   │   └── search/
+│   │       ├── data/
+│   │       ├── domain/
+│   │       └── presentation/
 │   └── main.dart
 ├── test/
+│   ├── features/
+│   │   └── search/
 │   └── widget_test.dart
 ├── analysis_options.yaml
 ├── pubspec.yaml
@@ -87,6 +105,7 @@ iOS builds require macOS with Xcode. Android builds require the Android toolchai
 
 - Use YouTube Data API only for permitted search metadata.
 - Keep the YouTube API key on a backend; do not ship it in the Flutter app or commit it to Git.
+- The Flutter app sends search requests to the Cloudflare Worker endpoint: `https://rzx-music.paingkyawthu512.workers.dev/api/youtube/search`.
 - Play selected videos through an authorized YouTube embedded player.
 - Do not extract, download, cache, or separately play YouTube audio/video.
 - Preserve required player controls, branding, ads, and playback behavior.
