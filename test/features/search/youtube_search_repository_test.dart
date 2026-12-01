@@ -7,6 +7,25 @@ import 'package:rzx_music/features/search/data/youtube_search_repository.dart';
 
 void main() {
   group('YouTubeSearchRepository', () {
+    test('uses the production Cloudflare Worker by default', () async {
+      Uri? requestedUri;
+      final client = MockClient((request) async {
+        requestedUri = request.url;
+        return http.Response(jsonEncode({'items': []}), 200);
+      });
+      final repository = YouTubeSearchRepository(client: client);
+
+      await repository.search('Imagine Dragons');
+
+      expect(
+        requestedUri?.origin,
+        'https://rzx-music.paingkyawthu512.workers.dev',
+      );
+      expect(requestedUri?.path, '/api/youtube/search');
+      expect(requestedUri?.queryParameters['query'], 'Imagine Dragons');
+      client.close();
+    });
+
     test('requests normalized search results from the backend', () async {
       Uri? requestedUri;
       final client = MockClient((request) async {
