@@ -26,6 +26,7 @@ class _SearchScreenState extends State<SearchScreen> {
   bool _isLoading = false;
   bool _hasSearched = false;
   String? _errorMessage;
+  int _searchRequestId = 0;
 
   @override
   void initState() {
@@ -36,6 +37,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    // Invalidates any in-flight request so its completion cannot update state.
+    _searchRequestId++;
     _controller.dispose();
     if (_ownsRepository) {
       _repository.close();
@@ -45,10 +48,12 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _search() async {
     final query = _controller.text.trim();
-    if (query.isEmpty || _isLoading) {
+    if (query.isEmpty) {
       return;
     }
 
+    // Each search supersedes the previous one. Older responses are ignored.
+    final requestId = ++_searchRequestId;
     setState(() {
       _isLoading = true;
       _hasSearched = true;
@@ -58,18 +63,18 @@ class _SearchScreenState extends State<SearchScreen> {
 
     try {
       final results = await _repository.search(query);
-      if (!mounted) return;
+      if (!mounted || requestId != _searchRequestId) return;
       setState(() => _videos = results);
     } on YouTubeSearchException catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestId != _searchRequestId) return;
       setState(() => _errorMessage = error.message);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestId != _searchRequestId) return;
       setState(() {
         _errorMessage = 'Something went wrong. Please try again.';
       });
     } finally {
-      if (mounted) {
+      if (mounted && requestId == _searchRequestId) {
         setState(() => _isLoading = false);
       }
     }
@@ -99,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
             prefixIcon: const Icon(Icons.search, color: _searchBlue),
             suffixIcon: IconButton(
               tooltip: 'Search',
-              onPressed: _isLoading ? null : _search,
+              onPressed: _search,
               icon: const Icon(Icons.arrow_forward_rounded),
             ),
             filled: true,
@@ -131,7 +136,7 @@ class _SearchScreenState extends State<SearchScreen> {
             message: 'Try another song, artist, or keyword.',
           )
         else if (_videos.isNotEmpty)
-          ..._videos.map(_VideoResultTile.new)
+          ..._videos.map((video) => _VideoResultTile(video))
         else
           const _SearchMessage(
             icon: Icons.travel_explore,
