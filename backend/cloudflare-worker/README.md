@@ -25,7 +25,7 @@ Cloudflare Worker proxy for the Flutter app's existing endpoint:
 4. Keep the production deployment branch unchanged until the PR is reviewed and merged deliberately.
 5. In **Settings → Variables and Secrets**, confirm `YOUTUBE_API_KEY` is stored as a **Secret**.
 6. Confirm `DAILY_SEARCH_BUDGET` is set to a safe value for the actual Google Cloud Search Queries quota. Wrangler's committed default is 80.
-7. The `RATE_LIMITER` and `QUOTA_GUARD` bindings and SQLite Durable Object migration are declared in `wrangler.jsonc`. The preview config uses isolated preview resources.
+7. The `RATE_LIMITER` and `QUOTA_GUARD` bindings and SQLite Durable Object migration are declared in `wrangler.jsonc`. The preview config uses isolated preview resources. The runtime-only Durable Object class is in `src/index.js`; the request handler is isolated in `src/worker.js` so Node tests can run without Cloudflare runtime modules.
 8. Deploy the feature branch only to a preview/staging environment if available. Do not change production deployment settings just to test this PR.
 
 ## Flutter configuration
