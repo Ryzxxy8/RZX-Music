@@ -1,0 +1,35 @@
+name: Music recovery audit
+on:
+  push:
+    branches: [feat/music-backup-recovery-60521f9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch complete branch and tag histories without submodules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init -q
+          gh auth setup-git
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --no-recurse-submodules --tags origin '+refs/heads/*:refs/remotes/origin/*'
+          git checkout -q --detach "$GITHUB_SHA"
+          git merge-base --is-ancestor d76fb9636b6e7dabb0ebffbdc6af29670bbcfd3d HEAD && echo "Source ancestry confirmed" || echo "Review ancestry"
+          git rev-list --all --count
+          git ls-files | grep -E '(^|/)(build|node_modules|dist|coverage|DerivedData|\.next|\.gradle|\.build|\.dart_tool)/' || true
+      - name: Scan history and working tree with redaction
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          GOBIN="$RUNNER_TEMP" go install github.com/zricethezav/gitleaks/v8@v8.24.3
+          cd "$GITHUB_WORKSPACE"
+          status=0
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --ignore-gitleaks-allow --log-opts="--all --full-history" . || status=1
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --ignore-gitleaks-allow . || status=1
+          exit "$status"
