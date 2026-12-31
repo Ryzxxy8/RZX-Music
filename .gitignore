@@ -53,3 +53,12 @@ temp/
 .vscode/
 *.swp
 *.swo
+
+# Local tooling and generated Flutter output
+/.codesight/
+.dart_tool/
+.flutter-plugins-dependencies
+**/Flutter/ephemeral/
+# Local Flutter SDK exported from Codespaces as gitlink
+# https://github.com/flutter/flutter/commit/9b9e36bc445c530707560ae2ee46ec3617bd5ca4
+/git/
